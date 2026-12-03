@@ -15,7 +15,7 @@ server, no database, no accounts and no monthly cost.
   breakdowns by type, symbol, weekday, strategy and tag.
 - P&L calendar.
 - Notes, tags, strategy, account, self-grade, stop/target and screenshots (paste, drag or upload).
-- **Excel export** with Trades, Fills, Summary and Daily P&L tabs.
+- **Excel export + import.** Trades, Fills, Summary and Daily P&L tabs, plus a "Journal Data" tab that lets the same file be imported to bring everything back (trades, fills, notes, screenshots, settings). Importing adds to the journal and never deletes.
 - **Protection:**
   - Optional passcode. The whole journal is then encrypted on the computer (AES-256-GCM,
     PBKDF2-SHA256 at 600,000 rounds, all in the browser's built-in Web Crypto).
@@ -75,7 +75,7 @@ the old address and open it on the new one. Pick the final address before announ
 - `src/lib/storage.ts`: saving to the browser, and turning the passcode on or off.
 - `src/lib/crypto.ts`: encryption.
 - `src/lib/backup.ts`: backup files and automatic backups.
-- `src/lib/excel.ts`: Excel export.
+- `src/lib/excel.ts`: Excel export. `src/lib/excelImport.ts`: Excel import (reads the Journal Data tab; rebuilds older exports from Trades + Fills).
 - `src/lib/futures.ts`: futures contract specs.
 - `src/pages/*`: the screens.
 - `tests/*`: automated tests.

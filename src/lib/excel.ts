@@ -1,4 +1,5 @@
 import type { SheetData, Cell } from "write-excel-file/universal";
+import { payloadRows, buildPayload, DATA_SHEET, type ExcelPayload } from "./excelImport";
 import { ASSET_LABEL, computeStats, contractLabel, dailyPnl, sideLabel, type TradeRow } from "./calc";
 
 const MONEY = '"$"#,##0.00;[Red]-"$"#,##0.00';
@@ -23,7 +24,7 @@ const date = (v: string | null): Cell => {
   return { value: d, type: Date, format: v && v.length > 10 ? "mm/dd/yyyy h:mm AM/PM" : "mm/dd/yyyy" };
 };
 
-export function buildWorkbook(list: TradeRow[]) {
+export function buildWorkbook(list: TradeRow[], payload?: ExcelPayload) {
   const sorted = [...list].sort((a, b) => (b.s.entryDate ?? "").localeCompare(a.s.entryDate ?? ""));
 
   const tradeCols = [
@@ -118,12 +119,15 @@ export function buildWorkbook(list: TradeRow[]) {
     { data: fills, sheet: "Fills", stickyRowsCount: 1, columns: [w(20), w(10), w(24), w(10), w(14), w(12), w(10)] },
     { data: summary, sheet: "Summary", columns: [w(28), w(16)] },
     { data: daily, sheet: "Daily P&L", stickyRowsCount: 1, columns: [w(14), w(10), w(10), w(10), w(14)] },
+    // Everything needed to bring this journal back exactly (see excelImport.ts). Always the last sheet.
+    ...(payload ? [{ data: payloadRows(payload).map((r) => r.map((v) => ({ value: v, type: String }) as Cell)), sheet: DATA_SHEET, columns: [w(60)] }] : []),
   ];
 }
 
 export async function downloadExcel(list: TradeRow[], fileName: string) {
   const { default: writeXlsxFile } = await import("write-excel-file/universal");
-  const blob = await writeXlsxFile(buildWorkbook(list)).toBlob();
+  const payload = await buildPayload(new Set(list.map((r) => r.trade.id)));
+  const blob = await writeXlsxFile(buildWorkbook(list, payload)).toBlob();
   downloadBlob(blob, fileName);
 }
 

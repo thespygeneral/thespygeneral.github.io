@@ -45,9 +45,9 @@ export function Welcome() {
         Start my journal
       </Button>
       <button type="button" onClick={() => setRestoring(true)} className="mt-4 w-full text-center text-sm text-text-muted underline-offset-4 hover:text-text-primary hover:underline">
-        Moving from another computer? Open a backup file
+        Moving from another computer, or starting over? Open your backup or Excel file
       </button>
-      <Modal open={restoring} onClose={() => setRestoring(false)} title="Open a backup file">
+      <Modal open={restoring} onClose={async () => { setRestoring(false); await reload(); }} title="Open a backup or Excel file">
         <RestoreFlow
           onDone={async () => {
             setRestoring(false);

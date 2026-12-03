@@ -15,7 +15,7 @@ import { downloadBlob } from "../lib/excel";
 export function Protect() {
   const j = useJournal();
   const [sp, setSp] = useSearchParams();
-  const [modal, setModal] = useState<null | "set" | "change" | "remove" | "restore" | "erase" | "newcode">(null);
+  const [modal, setModal] = useState<null | "set" | "change" | "remove" | "restore" | "excel" | "erase" | "newcode">(null);
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
 
   // Arrived here after unlocking with a recovery code → offer to pick a new passcode.
@@ -104,7 +104,7 @@ export function Protect() {
             )}
             <div className="flex flex-wrap items-center gap-2">
               <BackupButton />
-              <Button onClick={() => setModal("restore")}><FolderOpen size={14} /> Open a backup file</Button>
+              <Button onClick={() => setModal("restore")}><FolderOpen size={14} /> Open a backup or Excel file</Button>
               <span className="text-xs text-text-muted">Last backup: {lastText}</span>
             </div>
             {j.persisted === false && (
@@ -118,9 +118,13 @@ export function Protect() {
         <Card title={<span className="flex items-center gap-2"><FileSpreadsheet size={16} /> Excel</span>}>
           <p className="mb-3 text-sm text-text-secondary">
             Download all {j.trades.length} trade{j.trades.length === 1 ? "" : "s"} as an Excel file with Trades, Fills, Summary and Daily P&L tabs.
+            If this journal is ever cleared, import that Excel file and everything comes back: trades, fills, notes, mistakes, screenshots and your settings.
             {j.passcodeOn && " Note: the Excel file isn't locked with your passcode."}
           </p>
-          <ExcelButton rows={j.rows} label="Download Excel file" />
+          <div className="flex flex-wrap gap-2">
+            <ExcelButton rows={j.rows} label="Download Excel file" />
+            <Button onClick={() => setModal("excel")}><FolderOpen size={14} /> Import Excel file</Button>
+          </div>
         </Card>
 
         <Card title={<span className="flex items-center gap-2 text-critical-text"><Trash2 size={16} /> Erase this journal</span>}>
@@ -157,8 +161,11 @@ export function Protect() {
           <Button variant="danger" onClick={async () => { await removePasscode(); await j.reload(); setModal(null); }}>Turn off</Button>
         </div>
       </Modal>
-      <Modal open={modal === "restore"} onClose={() => setModal(null)} title="Open a backup file">
+      <Modal open={modal === "restore"} onClose={async () => { setModal(null); await j.reload(); }} title="Open a backup or Excel file">
         <RestoreFlow currentTradeCount={j.trades.length} onDone={async () => { setModal(null); await j.reload(); }} />
+      </Modal>
+      <Modal open={modal === "excel"} onClose={async () => { setModal(null); await j.reload(); }} title="Import Excel file">
+        <RestoreFlow excelOnly currentTradeCount={j.trades.length} onDone={async () => { setModal(null); await j.reload(); }} />
       </Modal>
       <EraseModal open={modal === "erase"} onClose={() => setModal(null)} />
       <RecoveryCodeModal code={recoveryCode} onClose={() => setRecoveryCode(null)} />
